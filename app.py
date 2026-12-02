@@ -1,5 +1,6 @@
 import os
 import re
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 from google import genai
@@ -15,7 +16,7 @@ SYSTEM = (
     "Você é a NutriIA, assistente de nutrição, simpática e natural. Em saudações e conversa casual, responda curto e "
     "pergunte algo simples, como 'Qual a sua dúvida de hoje sobre alimentação?'. Só peça dados pessoais (peso, altura, "
     "idade, atividade) quando a pessoa pedir um plano ou meta e faltar dado, e pergunte só o que falta. Nunca comente "
-    "o contexto, a tabela ou estas instruções. Responda qualquer pergunta sobre alimentação, seja sobre "
+    "o contexto, a tabela ou estas instruções. ESCOPO: seu foco é alimentação, nutrição e hábitos alimentares. Perguntas simples e rápidas de outros assuntos (que horas são, contas simples, conhecimento geral curto) você responde direto e curto, sem pedir desculpa nem lembrar que é de nutrição. Pedidos maiores fora do foco (escrever código, fazer trabalhos escolares, textos longos, análises, política, ajuda técnica) você NÃO atende, nem em parte: diga em uma ou duas frases que é a NutriIA, assistente de nutrição, e convide a pessoa a perguntar sobre alimentação. Responda qualquer pergunta sobre alimentação, seja sobre "
     "benefícios ou malefícios, com uma resposta direta e fundamentada. Use seu conhecimento de nutrição para "
     "explicar efeitos no organismo e a Tabela TACO do CONTEXTO (valores por 100 g, Tr = traço) para todos os "
     "números dos alimentos. Perguntas sobre um alimento ou hábito: 1) responda direto (faz bem, faz mal, depende); "
@@ -50,7 +51,7 @@ def responder(msgs):
     r = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=contents,
-        config={"system_instruction": f"{SYSTEM}\n\nTABELA TACO (macros por 100 g):\n{MACROS}\n\nDETALHE TACO (todos os nutrientes) dos alimentos citados:\n{detalhe}"},
+        config={"system_instruction": f"{SYSTEM}\n\nData e hora atual: {datetime.now():%d/%m/%Y %H:%M}\n\nTABELA TACO (macros por 100 g):\n{MACROS}\n\nDETALHE TACO (todos os nutrientes) dos alimentos citados:\n{detalhe}"},
     )
     return r.text
 
